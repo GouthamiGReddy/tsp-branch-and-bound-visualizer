@@ -1,0 +1,1229 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>TSP Branch & Bound Studio</title>
+    <style>
+        :root {
+            --bg: #faf5f7;
+            --sidebar-bg: #ffffff;
+            --card: #ffffff;
+            --border: #ecdde3;
+            --primary: #9f1239;
+            --primary-hover: #881337;
+            --primary-soft: #ffe4e6;
+            --accent: #be185d;
+            --text-main: #231118;
+            --text-muted: #785a66;
+            --amber-bg: #fffbeb;
+            --amber-border: #d97706;
+            --red-bg: #fef2f2;
+            --red-border: #dc2626;
+            --green-bg: #ecfdf5;
+            --green-border: #059669;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* Left Sidebar */
+        .sidebar {
+            width: 345px;
+            min-width: 345px;
+            background: var(--sidebar-bg);
+            border-right: 1px solid var(--border);
+            padding: 18px 18px;
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+            height: 100vh;
+            position: sticky;
+            top: 0;
+            overflow-y: auto;
+        }
+
+        .logo-block {
+            display: flex;
+            align-items: center;
+            gap: 11px;
+            padding-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo-badge {
+            width: 34px;
+            height: 34px;
+            border-radius: 9px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            display: grid;
+            place-items: center;
+            font-weight: 800;
+            font-size: 0.95rem;
+        }
+
+        .logo-title {
+            font-size: 1.05rem;
+            font-weight: 800;
+            line-height: 1.2;
+        }
+
+        .logo-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        .side-section {
+            display: flex;
+            flex-direction: column;
+            gap: 7px;
+        }
+
+        .side-label {
+            font-size: 0.73rem;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: 0.05em;
+            color: var(--text-muted);
+        }
+
+        select,
+        input[type="number"] {
+            width: 100%;
+            min-width: 0;
+            border: 1px solid var(--border);
+            border-radius: 7px;
+            padding: 7px 9px;
+            font-size: 0.84rem;
+            color: var(--text-main);
+            background: #fff;
+            outline: none;
+        }
+
+        select:focus,
+        input[type="number"]:focus {
+            border-color: var(--primary);
+        }
+
+        .custom-builder-bar {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+            background: #fcf8fa;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid var(--border);
+        }
+
+        .btn-mini {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-main);
+            border-radius: 6px;
+            padding: 6px 9px;
+            font-size: 0.76rem;
+            font-weight: 600;
+            cursor: pointer;
+            white-space: nowrap;
+        }
+
+        .btn-mini:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .matrix-input-grid {
+            display: grid;
+            gap: 4px;
+            background: #fcf8fa;
+            padding: 8px;
+            border-radius: 9px;
+            border: 1px solid var(--border);
+        }
+
+        .matrix-input-grid input {
+            padding: 5px 1px;
+            text-align: center;
+            font-size: 0.76rem;
+            border-radius: 5px;
+            min-width: 0;
+        }
+
+        input[type=number]::-webkit-inner-spin-button,
+        input[type=number]::-webkit-outer-spin-button {
+            -webkit-appearance: none;
+            margin: 0;
+        }
+
+        .btn-run {
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            color: #fff;
+            border: none;
+            border-radius: 9px;
+            padding: 11px 16px;
+            font-size: 0.9rem;
+            font-weight: 700;
+            cursor: pointer;
+            box-shadow: 0 4px 12px rgba(159, 18, 57, 0.22);
+            transition: transform 0.1s, opacity 0.15s;
+        }
+
+        .btn-run:hover {
+            opacity: 0.94;
+        }
+
+        .btn-run:active {
+            transform: scale(0.99);
+        }
+
+        .playback-box {
+            background: #fcf8fa;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            padding: 11px;
+            display: flex;
+            flex-direction: column;
+            gap: 9px;
+        }
+
+        .btn-row {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr 1fr;
+            gap: 6px;
+        }
+
+        .btn-ctrl {
+            border: 1px solid var(--border);
+            background: #fff;
+            color: var(--text-main);
+            border-radius: 7px;
+            padding: 7px 6px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .btn-ctrl:hover:not(:disabled) {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .btn-ctrl:disabled {
+            opacity: 0.4;
+            cursor: not-allowed;
+        }
+
+        .btn-ctrl.play-main {
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-color: #fecdd3;
+        }
+
+        .btn-ctrl.play-main.playing {
+            background: var(--primary);
+            color: #fff;
+        }
+
+        input[type="range"] {
+            width: 100%;
+            accent-color: var(--primary);
+            cursor: pointer;
+        }
+
+        .check-row {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 0.82rem;
+            color: var(--text-main);
+            cursor: pointer;
+        }
+
+        .check-row input {
+            accent-color: var(--primary);
+            width: 15px;
+            height: 15px;
+        }
+
+        /* Main Workspace */
+        .workspace {
+            flex: 1;
+            padding: 20px 24px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            overflow-x: hidden;
+        }
+
+        /* Top KPI Strip */
+        .kpi-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 14px;
+        }
+
+        @media (max-width: 1050px) {
+            body {
+                flex-direction: column;
+            }
+
+            .sidebar {
+                width: 100%;
+                min-width: 0;
+                height: auto;
+                position: static;
+            }
+
+            .kpi-row {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .kpi-card {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            padding: 12px 15px;
+        }
+
+        .kpi-title {
+            font-size: 0.74rem;
+            font-weight: 700;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.03em;
+        }
+
+        .kpi-val {
+            font-size: 1.35rem;
+            font-weight: 800;
+            color: var(--text-main);
+            margin-top: 3px;
+        }
+
+        .kpi-sub {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+            margin-top: 2px;
+        }
+
+        /* Narrator Callout */
+        .narrator {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-left: 4px solid var(--primary);
+            border-radius: 10px;
+            padding: 11px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            font-size: 0.88rem;
+        }
+
+        .pill {
+            padding: 4px 11px;
+            border-radius: 999px;
+            font-size: 0.76rem;
+            font-weight: 700;
+            white-space: nowrap;
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .pill.pruned {
+            background: var(--red-bg);
+            color: #b91c1c;
+        }
+
+        .pill.optimal {
+            background: var(--green-bg);
+            color: #047857;
+        }
+
+        /* Visual Grid */
+        .visual-grid {
+            display: grid;
+            grid-template-columns: 0.9fr 1.55fr;
+            gap: 16px;
+        }
+
+        .bottom-grid {
+            display: grid;
+            grid-template-columns: 1.15fr 1fr;
+            gap: 16px;
+        }
+
+        @media (max-width: 1050px) {
+
+            .visual-grid,
+            .bottom-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .panel {
+            background: var(--card);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 15px;
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+            min-width: 0;
+        }
+
+        .panel-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .panel-title {
+            font-size: 0.93rem;
+            font-weight: 700;
+        }
+
+        .panel-hint {
+            font-size: 0.75rem;
+            color: var(--text-muted);
+        }
+
+        .svg-stage {
+            width: 100%;
+            height: 360px;
+            background: #fdfbfc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: hidden;
+        }
+
+        /* Scrollable Tree Canvas so 5 & 6 city trees stay crisp */
+        .tree-scroll-stage {
+            width: 100%;
+            height: 360px;
+            background: #fdfbfc;
+            border: 1px solid var(--border);
+            border-radius: 9px;
+            overflow: auto;
+        }
+
+        .scroll-list {
+            max-height: 295px;
+            overflow-y: auto;
+            padding-right: 4px;
+        }
+
+        /* Tables */
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            font-size: 0.82rem;
+            text-align: center;
+        }
+
+        th,
+        td {
+            border: 1px solid var(--border);
+            padding: 6px 5px;
+        }
+
+        th {
+            background: #faf3f6;
+            color: var(--text-muted);
+            font-weight: 700;
+        }
+
+        td.blocked {
+            background: var(--red-bg);
+            color: #b91c1c;
+            font-weight: 700;
+        }
+
+        td.reduced {
+            background: var(--green-bg);
+            color: #047857;
+            font-weight: 700;
+        }
+
+        .tour-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 12px;
+            border: 1px solid var(--border);
+            border-radius: 8px;
+            font-size: 0.84rem;
+            margin-bottom: 6px;
+        }
+
+        .tour-item.best {
+            background: var(--green-bg);
+            border-color: var(--green-border);
+        }
+
+        .city-node {
+            cursor: pointer;
+            transition: opacity 0.15s;
+        }
+
+        .city-node:hover {
+            opacity: 0.85;
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- LEFT SIDEBAR -->
+    <aside class="sidebar">
+        <div class="logo-block">
+            <div class="logo-badge">TSP</div>
+            <div>
+                <div class="logo-title">Branch & Bound</div>
+                <div class="logo-sub">Reduced Cost Matrix Solver</div>
+            </div>
+        </div>
+
+        <div class="side-section">
+            <span class="side-label">1. Graph Mode / Preset</span>
+            <select id="presetSelect" onchange="handleModeChange()">
+                <option value="4">Preset: 4 Cities (Symmetric)</option>
+                <option value="5">Preset: 5 Cities (Asymmetric)</option>
+                <option value="custom">Custom Graph (Build Your Own)</option>
+            </select>
+
+            <!-- Custom Graph Controls -->
+            <div id="customControls" style="display:none; flex-direction:column; gap:7px; margin-top:2px;">
+                <div class="custom-builder-bar">
+                    <span style="font-size:0.78rem; font-weight:600; color:var(--text-muted);">Cities:</span>
+                    <select id="customSizeSelect" style="padding:4px 6px; font-size:0.8rem;"
+                        onchange="initCustomGraph()">
+                        <option value="3">3 (A–C)</option>
+                        <option value="4" selected>4 (A–D)</option>
+                        <option value="5">5 (A–E)</option>
+                        <option value="6">6 (A–F)</option>
+                    </select>
+                    <button class="btn-mini" onclick="randomizeCustomGraph()" title="Generate random weights">🎲
+                        Random</button>
+                    <button class="btn-mini" onclick="clearCustomGraph()" title="Set all edges to ∞">Clear</button>
+                </div>
+                <label class="check-row" style="font-size:0.78rem;">
+                    <input type="checkbox" id="symmetricLock" checked />
+                    Mirror weights symmetrically (A→B = B→A)
+                </label>
+                <div style="font-size:0.74rem; color:var(--text-muted); line-height:1.35;">
+                    Tip: Edit cells below or <strong>click any two cities on the graph</strong> to set an edge weight.
+                </div>
+            </div>
+        </div>
+
+        <div class="side-section">
+            <span class="side-label">2. Adjacency Cost Matrix (999 = ∞)</span>
+            <div id="matrixEditor" class="matrix-input-grid"></div>
+        </div>
+
+        <button class="btn-run" onclick="generateAndRun(true)">▶ Generate & Animate</button>
+
+        <div class="side-section">
+            <span class="side-label">3. Simulation Playback</span>
+            <div class="playback-box">
+                <div class="btn-row">
+                    <button class="btn-ctrl" id="prevBtn" onclick="stepPrev()" disabled>◀ Prev</button>
+                    <button class="btn-ctrl play-main" id="playBtn" onclick="togglePlay()">▶ Play</button>
+                    <button class="btn-ctrl" id="nextBtn" onclick="stepNext()" disabled>Next ▶</button>
+                </div>
+                <input type="range" id="timelineSlider" min="0" max="0" value="0" oninput="jumpToStep(this.value)"
+                    disabled />
+                <div
+                    style="display:flex; justify-content:space-between; font-size:0.76rem; color:var(--text-muted); font-weight:600;">
+                    <span id="stepLabel">Step 0 of 0</span>
+                    <span>Speed</span>
+                </div>
+                <input type="range" id="speedSlider" min="150" max="1400" value="750" />
+            </div>
+        </div>
+
+        <div class="side-section">
+            <span class="side-label">Display Options</span>
+            <label class="check-row">
+                <input type="checkbox" id="showWeights" checked onchange="renderStep()" />
+                Show all edge weights on map
+            </label>
+        </div>
+    </aside>
+
+    <!-- MAIN WORKSPACE -->
+    <main class="workspace">
+        <!-- KPI Strip -->
+        <div class="kpi-row">
+            <div class="kpi-card">
+                <div class="kpi-title">Optimal Tour Cost</div>
+                <div class="kpi-val" id="kpiBestCost">—</div>
+                <div class="kpi-sub" id="kpiBestRoute">Click Generate to start</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Initial Lower Bound</div>
+                <div class="kpi-val" id="kpiRootBound">—</div>
+                <div class="kpi-sub">Root row + col reduction</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Nodes Generated</div>
+                <div class="kpi-val" id="kpiNodes">0</div>
+                <div class="kpi-sub" id="kpiBrute">vs (N-1)! permutations</div>
+            </div>
+            <div class="kpi-card">
+                <div class="kpi-title">Branches Pruned</div>
+                <div class="kpi-val" id="kpiPruned" style="color:#b91c1c;">0</div>
+                <div class="kpi-sub">Eliminated via Bound ≥ Best</div>
+            </div>
+        </div>
+
+        <!-- Live Narrator Bar -->
+        <div class="narrator">
+            <div id="narratorText">Configure the cost matrix on the left (or build a custom graph) and click
+                <strong>Generate & Animate</strong>.
+            </div>
+            <span class="pill" id="statusPill">Idle</span>
+        </div>
+
+        <!-- Middle Dual Stage: City Map + Search Tree -->
+        <div class="visual-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Salesperson Route Graph</span>
+                    <span class="panel-hint" id="graphHint">🟡 Active &nbsp; 🟢 Best Tour</span>
+                </div>
+                <div class="svg-stage" id="cityStage"></div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">State-Space Search Tree</span>
+                    <span class="panel-hint">🟡 Active &nbsp; 🟥 Pruned &nbsp; 🟢 Optimal (Scrollable)</span>
+                </div>
+                <div class="tree-scroll-stage" id="treeStage"></div>
+            </div>
+        </div>
+
+        <!-- Bottom Stage: Reduced Matrix + Priority Queue / Tours -->
+        <div class="bottom-grid">
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title" id="matrixPanelTitle">Reduced Cost Matrix</span>
+                    <span class="panel-hint">🟥 Blocked (∞) &nbsp; 🟩 Reduced</span>
+                </div>
+                <div id="matrixTableWrap" style="color:var(--text-muted); font-size:0.84rem; padding:12px 0;">
+                    Run the simulation to inspect node-by-node matrix reductions.
+                </div>
+            </div>
+
+            <div class="panel">
+                <div class="panel-head">
+                    <span class="panel-title">Priority Queue (Min-Heap) & Tours</span>
+                    <span class="panel-hint">Sorted by lowest bound</span>
+                </div>
+                <div id="queueAndToursWrap" class="scroll-list"
+                    style="color:var(--text-muted); font-size:0.84rem; padding:4px 0;">
+                    Active candidate nodes and completed tours will appear here.
+                </div>
+            </div>
+        </div>
+    </main>
+
+    <script>
+        const INF = 999;
+        const CITIES = ["A", "B", "C", "D", "E", "F"];
+
+        const PRESETS = {
+            4: [
+                [INF, 10, 15, 20],
+                [10, INF, 35, 25],
+                [15, 35, INF, 30],
+                [20, 25, 30, INF]
+            ],
+            5: [
+                [INF, 20, 30, 10, 11],
+                [15, INF, 16, 4, 2],
+                [3, 5, INF, 2, 4],
+                [19, 6, 18, INF, 3],
+                [16, 4, 7, 16, INF]
+            ]
+        };
+
+        let costMatrix = JSON.parse(JSON.stringify(PRESETS[4]));
+        let snapshots = [];
+        let stepIdx = 0;
+        let timer = null;
+        let selectedSourceCity = null;
+
+        function resetSimulationState() {
+            stopPlay();
+            snapshots = [];
+            stepIdx = 0;
+            selectedSourceCity = null;
+            updateControls();
+            drawCityGraph(costMatrix, [0], []);
+            document.getElementById("treeStage").innerHTML = "";
+            document.getElementById("kpiBestCost").textContent = "—";
+            document.getElementById("kpiBestRoute").textContent = "Click Generate to start";
+            document.getElementById("kpiRootBound").textContent = "—";
+            document.getElementById("kpiNodes").textContent = "0";
+            document.getElementById("kpiPruned").textContent = "0";
+            document.getElementById("statusPill").textContent = "Ready";
+            document.getElementById("statusPill").className = "pill";
+        }
+
+        function handleModeChange() {
+            const val = document.getElementById("presetSelect").value;
+            const customBox = document.getElementById("customControls");
+            if (val === "custom") {
+                customBox.style.display = "flex";
+                document.getElementById("graphHint").textContent = "Click 2 cities to edit edge weight";
+                initCustomGraph();
+            } else {
+                customBox.style.display = "none";
+                document.getElementById("graphHint").textContent = "🟡 Active  🟢 Best Tour";
+                const n = parseInt(val);
+                costMatrix = JSON.parse(JSON.stringify(PRESETS[n]));
+                renderMatrixInputs();
+                resetSimulationState();
+            }
+        }
+
+        function initCustomGraph() {
+            const n = parseInt(document.getElementById("customSizeSelect").value);
+            const mat = Array.from({ length: n }, (_, i) =>
+                Array.from({ length: n }, (_, j) => (i === j ? INF : ((i + j) * 7) % 25 + 5))
+            );
+            costMatrix = mat;
+            renderMatrixInputs();
+            resetSimulationState();
+            document.getElementById("narratorText").innerHTML = `Custom <strong>${n}-city</strong> graph ready. Edit matrix weights on the left or click two cities on the graph, then click <strong>Generate & Animate</strong>.`;
+        }
+
+        function randomizeCustomGraph() {
+            const n = costMatrix.length;
+            const sym = document.getElementById("symmetricLock").checked;
+            const mat = Array.from({ length: n }, () => Array(n).fill(INF));
+            for (let i = 0; i < n; i++) {
+                for (let j = 0; j < n; j++) {
+                    if (i === j) continue;
+                    if (sym && j < i) {
+                        mat[i][j] = mat[j][i];
+                    } else {
+                        mat[i][j] = Math.floor(Math.random() * 32) + 4;
+                    }
+                }
+            }
+            costMatrix = mat;
+            renderMatrixInputs();
+            resetSimulationState();
+        }
+
+        function clearCustomGraph() {
+            const n = costMatrix.length;
+            costMatrix = Array.from({ length: n }, (_, i) =>
+                Array.from({ length: n }, (_, j) => (i === j ? INF : INF))
+            );
+            renderMatrixInputs();
+            resetSimulationState();
+        }
+
+        function handleCityClick(cityIdx) {
+            if (snapshots.length > 0 && timer) return;
+            if (selectedSourceCity === null) {
+                selectedSourceCity = cityIdx;
+                document.getElementById("narratorText").innerHTML = `Selected <strong>City ${CITIES[cityIdx]}</strong>. Click another city to set the edge weight from <strong>${CITIES[cityIdx]}</strong>.`;
+                drawCityGraph(costMatrix, [cityIdx], []);
+            } else if (selectedSourceCity === cityIdx) {
+                selectedSourceCity = null;
+                drawCityGraph(costMatrix, [0], []);
+            } else {
+                const u = selectedSourceCity;
+                const v = cityIdx;
+                selectedSourceCity = null;
+                const currentVal = costMatrix[u][v] === INF ? "" : costMatrix[u][v];
+                const input = prompt(`Enter travel cost from ${CITIES[u]} to ${CITIES[v]} (enter 999 for no direct edge):`, currentVal);
+                if (input !== null) {
+                    const parsed = parseInt(input);
+                    const finalW = (isNaN(parsed) || parsed >= 999) ? INF : Math.max(1, parsed);
+                    costMatrix[u][v] = finalW;
+                    const symCheck = document.getElementById("symmetricLock");
+                    if (document.getElementById("presetSelect").value === "custom" && symCheck && symCheck.checked) {
+                        costMatrix[v][u] = finalW;
+                    }
+                    renderMatrixInputs();
+                    resetSimulationState();
+                    document.getElementById("narratorText").innerHTML = `Updated edge <strong>${CITIES[u]} → ${CITIES[v]}</strong> to <strong>${finalW === INF ? '∞' : finalW}</strong>. Click <strong>Generate & Animate</strong> to solve.`;
+                } else {
+                    drawCityGraph(costMatrix, [0], []);
+                }
+            }
+        }
+
+        function renderMatrixInputs() {
+            const n = costMatrix.length;
+            const box = document.getElementById("matrixEditor");
+            box.style.gridTemplateColumns = `18px repeat(${n}, 1fr)`;
+            let html = `<div></div>` + CITIES.slice(0, n).map(c => `<div style="text-align:center;font-size:0.74rem;font-weight:700;color:var(--text-muted);">${c}</div>`).join("");
+            for (let i = 0; i < n; i++) {
+                html += `<div style="display:grid;place-items:center;font-size:0.74rem;font-weight:700;color:var(--text-muted);">${CITIES[i]}</div>`;
+                for (let j = 0; j < n; j++) {
+                    if (i === j) {
+                        html += `<input type="text" value="∞" disabled style="background:#f3e8ec;color:#785a66;" />`;
+                    } else {
+                        html += `<input type="number" min="1" max="999" value="${costMatrix[i][j]}" onchange="editCell(${i},${j},this.value)" />`;
+                    }
+                }
+            }
+            box.innerHTML = html;
+        }
+
+        function editCell(i, j, val) {
+            const v = parseInt(val);
+            const finalW = (isNaN(v) || v >= 999) ? INF : Math.max(1, v);
+            costMatrix[i][j] = finalW;
+            const symCheck = document.getElementById("symmetricLock");
+            if (document.getElementById("presetSelect").value === "custom" && symCheck && symCheck.checked) {
+                costMatrix[j][i] = finalW;
+                renderMatrixInputs();
+            }
+            resetSimulationState();
+        }
+
+        function reduceMatrix(mat) {
+            const n = mat.length;
+            const red = mat.map(r => [...r]);
+            let cost = 0;
+            const reducedCells = [];
+
+            for (let i = 0; i < n; i++) {
+                let rMin = INF;
+                for (let j = 0; j < n; j++) if (red[i][j] < rMin) rMin = red[i][j];
+                if (rMin !== INF && rMin > 0) {
+                    cost += rMin;
+                    for (let j = 0; j < n; j++) {
+                        if (red[i][j] !== INF) {
+                            red[i][j] -= rMin;
+                            reducedCells.push(`${i},${j}`);
+                        }
+                    }
+                }
+            }
+
+            for (let j = 0; j < n; j++) {
+                let cMin = INF;
+                for (let i = 0; i < n; i++) if (red[i][j] < cMin) cMin = red[i][j];
+                if (cMin !== INF && cMin > 0) {
+                    cost += cMin;
+                    for (let i = 0; i < n; i++) {
+                        if (red[i][j] !== INF) {
+                            red[i][j] -= cMin;
+                            reducedCells.push(`${i},${j}`);
+                        }
+                    }
+                }
+            }
+            return { matrix: red, cost, reducedCells };
+        }
+
+        function generateAndRun(autoStart = false) {
+            stopPlay();
+            selectedSourceCity = null;
+            const n = costMatrix.length;
+            snapshots = [];
+            const nodes = {};
+            let seq = 0;
+
+            const rootRed = reduceMatrix(costMatrix);
+            nodes[0] = {
+                id: 0, parent: null, city: 0, path: [0],
+                bound: rootRed.cost, matrix: rootRed.matrix,
+                blockedCells: [], reducedCells: rootRed.reducedCells,
+                status: "QUEUED"
+            };
+
+            const pq = [{ bound: rootRed.cost, id: 0, city: 0, path: [0], matrix: rootRed.matrix }];
+            let bestCost = INF;
+            let bestPath = [];
+            const tours = [];
+
+            const cloneNodes = () => {
+                const out = {};
+                for (const k in nodes) {
+                    out[k] = {
+                        ...nodes[k],
+                        path: [...nodes[k].path],
+                        matrix: nodes[k].matrix.map(r => [...r]),
+                        blockedCells: [...nodes[k].blockedCells],
+                        reducedCells: [...nodes[k].reducedCells]
+                    };
+                }
+                return out;
+            };
+
+            const record = (pill, pillType, msg, activeId, focusId) => {
+                snapshots.push({
+                    pill, pillType, msg, activeId, focusId,
+                    nodes: cloneNodes(),
+                    pq: pq.map(x => ({ bound: x.bound, id: x.id, path: [...x.path] })).sort((a, b) => a.bound - b.bound || a.id - b.id),
+                    bestCost,
+                    bestPath: [...bestPath],
+                    tours: tours.map(t => ({ ...t })),
+                    rootBound: rootRed.cost
+                });
+            };
+
+            record(`Root Bound: ${rootRed.cost}`, "normal", `Initial row & column reduction complete. Root lower bound = <strong>${rootRed.cost}</strong>.`, 0, 0);
+
+            while (pq.length > 0) {
+                pq.sort((a, b) => a.bound - b.bound || a.id - b.id);
+                const curr = pq.shift();
+                const pStr = curr.path.map(c => CITIES[c]).join(" → ");
+
+                if (curr.bound >= bestCost) {
+                    nodes[curr.id].status = "PRUNED";
+                    record(`Pruned #${curr.id}`, "pruned", `Popped #${curr.id} [<strong>${pStr}</strong>] (Bound ${curr.bound} ≥ Best ${bestCost}). Branch pruned.`, curr.id, curr.id);
+                    continue;
+                }
+
+                nodes[curr.id].status = "EXPANDED";
+
+                if (curr.path.length === n) {
+                    const ret = costMatrix[curr.city][0];
+                    if (ret !== INF) {
+                        const total = curr.bound + ret;
+                        const full = [...curr.path, 0];
+                        const tStr = full.map(c => CITIES[c]).join(" → ");
+                        tours.push({ path: tStr, cost: total, isBest: false });
+
+                        if (total < bestCost) {
+                            bestCost = total;
+                            bestPath = full;
+                            tours.forEach(t => t.isBest = (t.cost === bestCost && t.path === tStr));
+                            nodes[curr.id].status = "OPTIMAL";
+                            record(`Best Tour: ${bestCost}`, "optimal", `Completed tour <strong>${tStr}</strong> (return edge ${ret}). New best upper bound = <strong>${bestCost}</strong>!`, curr.id, curr.id);
+                        } else {
+                            nodes[curr.id].status = "SUBOPTIMAL";
+                            record(`Tour: ${total}`, "normal", `Completed tour <strong>${tStr}</strong> (cost ${total} ≥ best ${bestCost}).`, curr.id, curr.id);
+                        }
+                    }
+                    continue;
+                }
+
+                record(`Expanding #${curr.id}`, "normal", `Popped lowest-bound node #${curr.id} [<strong>${pStr}</strong>] (Bound ${curr.bound}). Generating child branches...`, curr.id, curr.id);
+
+                for (let v = 0; v < n; v++) {
+                    if (!curr.path.includes(v) && curr.matrix[curr.city][v] !== INF) {
+                        const cMat = curr.matrix.map(r => [...r]);
+                        const blocked = [];
+                        for (let k = 0; k < n; k++) {
+                            cMat[curr.city][k] = INF;
+                            cMat[k][v] = INF;
+                            blocked.push(`${curr.city},${k}`, `${k},${v}`);
+                        }
+                        cMat[v][0] = INF;
+                        blocked.push(`${v},0`);
+
+                        const red = reduceMatrix(cMat);
+                        const edgeW = curr.matrix[curr.city][v];
+                        const cBound = curr.bound + edgeW + red.cost;
+
+                        seq++;
+                        const cPath = [...curr.path, v];
+                        const cStr = cPath.map(c => CITIES[c]).join(" → ");
+
+                        if (cBound < bestCost) {
+                            nodes[seq] = {
+                                id: seq, parent: curr.id, city: v, path: cPath,
+                                bound: cBound, matrix: red.matrix,
+                                blockedCells: blocked, reducedCells: red.reducedCells,
+                                status: "QUEUED"
+                            };
+                            pq.push({ bound: cBound, id: seq, city: v, path: cPath, matrix: red.matrix });
+                            record(`Queued #${seq} (B:${cBound})`, "normal", `Branched <strong>${cStr}</strong>: Bound = ${curr.bound} + ${edgeW} + ${red.cost} = <strong>${cBound}</strong>. Added to Min-Heap.`, seq, seq);
+                        } else {
+                            nodes[seq] = {
+                                id: seq, parent: curr.id, city: v, path: cPath,
+                                bound: cBound, matrix: red.matrix,
+                                blockedCells: blocked, reducedCells: red.reducedCells,
+                                status: "PRUNED"
+                            };
+                            record(`Pruned #${seq} (B:${cBound})`, "pruned", `Branched <strong>${cStr}</strong>: Bound = <strong>${cBound}</strong> ≥ Best (${bestCost}). Immediately pruned!`, seq, seq);
+                        }
+                    }
+                }
+            }
+
+            if (bestPath.length > 0) {
+                Object.values(nodes).forEach(nd => {
+                    if (nd.status === "OPTIMAL") {
+                        let p = nd.id;
+                        while (p !== null) {
+                            nodes[p].status = "OPTIMAL";
+                            p = nodes[p].parent;
+                        }
+                    }
+                });
+            }
+
+            const winStr = bestPath.length ? bestPath.map(c => CITIES[c]).join(" → ") : "No valid Hamiltonian tour";
+            const finalMsg = bestPath.length
+                ? `Finished! Optimal tour is <strong>${winStr}</strong> with cost <strong>${bestCost}</strong>.`
+                : `Finished! No complete valid tour exists in this custom graph.`;
+            record(bestPath.length ? `Optimal: ${bestCost}` : "No Tour", bestPath.length ? "optimal" : "pruned", finalMsg, null, 0);
+
+            stepIdx = 0;
+            updateControls();
+            renderStep();
+            if (autoStart) togglePlay();
+        }
+
+        function factorial(x) { return x <= 1 ? 1 : x * factorial(x - 1); }
+
+        function updateControls() {
+            const max = Math.max(0, snapshots.length - 1);
+            const slider = document.getElementById("timelineSlider");
+            slider.max = max;
+            slider.value = stepIdx;
+            slider.disabled = snapshots.length === 0;
+            document.getElementById("prevBtn").disabled = stepIdx <= 0;
+            document.getElementById("nextBtn").disabled = stepIdx >= max || snapshots.length === 0;
+            document.getElementById("stepLabel").textContent = snapshots.length === 0 ? "Step 0 of 0" : `Step ${stepIdx + 1} of ${snapshots.length}`;
+        }
+
+        function stepNext() {
+            if (stepIdx < snapshots.length - 1) { stepIdx++; updateControls(); renderStep(); }
+            else stopPlay();
+        }
+
+        function stepPrev() {
+            if (stepIdx > 0) { stepIdx--; updateControls(); renderStep(); }
+        }
+
+        function jumpToStep(v) {
+            stopPlay();
+            stepIdx = parseInt(v);
+            updateControls();
+            renderStep();
+        }
+
+        function togglePlay() {
+            if (snapshots.length === 0) return generateAndRun(true);
+            if (timer) {
+                stopPlay();
+            } else {
+                if (stepIdx >= snapshots.length - 1) stepIdx = 0;
+                const btn = document.getElementById("playBtn");
+                btn.textContent = "❚❚ Pause";
+                btn.classList.add("playing");
+                const delay = 1550 - parseInt(document.getElementById("speedSlider").value);
+                timer = setInterval(() => {
+                    if (stepIdx < snapshots.length - 1) { stepIdx++; updateControls(); renderStep(); }
+                    else stopPlay();
+                }, delay);
+            }
+        }
+
+        function stopPlay() {
+            if (timer) clearInterval(timer);
+            timer = null;
+            const btn = document.getElementById("playBtn");
+            btn.textContent = "▶ Play";
+            btn.classList.remove("playing");
+        }
+
+        function renderStep() {
+            if (snapshots.length === 0) return drawCityGraph(costMatrix, [0], []);
+            const s = snapshots[stepIdx];
+            const focus = s.nodes[s.focusId];
+            const n = costMatrix.length;
+
+            // KPIs
+            document.getElementById("kpiBestCost").textContent = s.bestCost === INF ? "∞" : s.bestCost;
+            document.getElementById("kpiBestRoute").textContent = s.bestPath.length ? s.bestPath.map(c => CITIES[c]).join(" → ") : "Searching...";
+            document.getElementById("kpiRootBound").textContent = s.rootBound;
+            const totalNodes = Object.keys(s.nodes).length;
+            const prunedCount = Object.values(s.nodes).filter(x => x.status === "PRUNED").length;
+            document.getElementById("kpiNodes").textContent = totalNodes;
+            document.getElementById("kpiBrute").textContent = `vs ${factorial(n - 1)} brute-force tours`;
+            document.getElementById("kpiPruned").textContent = prunedCount;
+
+            // Narrator
+            document.getElementById("narratorText").innerHTML = s.msg;
+            const pill = document.getElementById("statusPill");
+            pill.textContent = s.pill;
+            pill.className = "pill" + (s.pillType === "pruned" ? " pruned" : s.pillType === "optimal" ? " optimal" : "");
+
+            // Visuals
+            drawCityGraph(costMatrix, focus.path, s.bestPath);
+            drawSearchTree(s.nodes, s.activeId);
+
+            // Matrix Table
+            document.getElementById("matrixPanelTitle").textContent = `Reduced Cost Matrix — Node #${focus.id} (Bound: ${focus.bound})`;
+            const blockedSet = new Set(focus.blockedCells);
+            const reducedSet = new Set(focus.reducedCells);
+            let mHtml = `<table><thead><tr><th></th>${CITIES.slice(0, n).map(c => `<th>${c}</th>`).join("")}</tr></thead><tbody>`;
+            for (let i = 0; i < n; i++) {
+                mHtml += `<tr><th>${CITIES[i]}</th>`;
+                for (let j = 0; j < n; j++) {
+                    const key = `${i},${j}`;
+                    const val = focus.matrix[i][j] === INF ? "∞" : focus.matrix[i][j];
+                    const cls = blockedSet.has(key) ? "blocked" : (reducedSet.has(key) ? "reduced" : "");
+                    mHtml += `<td class="${cls}">${val}</td>`;
+                }
+                mHtml += `</tr>`;
+            }
+            mHtml += `</tbody></table>`;
+            document.getElementById("matrixTableWrap").innerHTML = mHtml;
+
+            // Queue & Tours (Best tour pinned first)
+            let rightHtml = "";
+            if (s.tours.length > 0) {
+                const sortedTours = [...s.tours].sort((a, b) => (b.isBest ? 1 : 0) - (a.isBest ? 1 : 0) || a.cost - b.cost);
+                rightHtml += `<div class="side-label" style="margin-bottom:6px;">Completed Tours (${sortedTours.length})</div>`;
+                sortedTours.forEach(t => {
+                    rightHtml += `<div class="tour-item ${t.isBest ? 'best' : ''}"><strong>${t.path}</strong><span class="pill ${t.isBest ? 'optimal' : ''}">Cost: ${t.cost}</span></div>`;
+                });
+            }
+            rightHtml += `<div class="side-label" style="margin:8px 0 6px 0;">Priority Queue (Next to Expand = Top)</div>`;
+            if (s.pq.length === 0) {
+                rightHtml += `<div style="font-size:0.82rem;color:#047857;font-weight:600;">Queue empty — search complete!</div>`;
+            } else {
+                rightHtml += `<table><thead><tr><th>Rank</th><th>Node</th><th>Path</th><th>Bound</th></tr></thead><tbody>`;
+                s.pq.slice(0, 6).forEach((item, idx) => {
+                    rightHtml += `<tr style="${idx === 0 ? 'background:#fffbeb;font-weight:700;' : ''}"><td>#${idx + 1}</td><td>#${item.id}</td><td>${item.path.map(c => CITIES[c]).join("→")}</td><td>${item.bound}</td></tr>`;
+                });
+                rightHtml += `</tbody></table>`;
+            }
+            document.getElementById("queueAndToursWrap").innerHTML = rightHtml;
+        }
+
+        function drawCityGraph(mat, activePath, bestPath) {
+            const w = 420, h = 360, cx = w / 2, cy = h / 2, r = 122;
+            const n = mat.length;
+            const pts = [];
+            for (let i = 0; i < n; i++) {
+                const ang = (2 * Math.PI * i) / n - Math.PI / 2;
+                pts.push({ x: cx + r * Math.cos(ang), y: cy + r * Math.sin(ang) });
+            }
+
+            const actSet = new Set();
+            for (let i = 0; i < activePath.length - 1; i++) actSet.add(`${activePath[i]}-${activePath[i + 1]}`);
+            const bestSet = new Set();
+            for (let i = 0; i < bestPath.length - 1; i++) bestSet.add(`${bestPath[i]}-${bestPath[i + 1]}`);
+            const showW = document.getElementById("showWeights").checked;
+
+            let svg = `<svg viewBox="0 0 ${w} ${h}" width="100%" height="100%">`;
+            for (let i = 0; i < n; i++) {
+                for (let j = i + 1; j < n; j++) {
+                    if (mat[i][j] === INF && mat[j][i] === INF) continue;
+                    const isAct = actSet.has(`${i}-${j}`) || actSet.has(`${j}-${i}`);
+                    const isBest = bestSet.has(`${i}-${j}`) || bestSet.has(`${j}-${i}`);
+                    let col = "#e5d5dc", sw = 1.5, dash = "";
+                    if (isAct) { col = "#d97706"; sw = 3.5; }
+                    else if (isBest) { col = "#059669"; sw = 3; dash = "6,4"; }
+
+                    svg += `<line x1="${pts[i].x}" y1="${pts[i].y}" x2="${pts[j].x}" y2="${pts[j].y}" stroke="${col}" stroke-width="${sw}" stroke-dasharray="${dash}" />`;
+                    if (showW || isAct || isBest) {
+                        const mx = (pts[i].x + pts[j].x) / 2, my = (pts[i].y + pts[j].y) / 2;
+                        const w1 = mat[i][j] === INF ? "∞" : mat[i][j];
+                        const w2 = mat[j][i] === INF ? "∞" : mat[j][i];
+                        const txt = w1 === w2 ? `${w1}` : `${w1}/${w2}`;
+                        const boxW = txt.length > 3 ? 38 : 30;
+                        svg += `<rect x="${mx - boxW / 2}" y="${my - 9}" width="${boxW}" height="18" rx="4" fill="#fff" stroke="${isAct ? '#d97706' : '#ecdde3'}" />`;
+                        svg += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="10" font-weight="700" fill="#231118">${txt}</text>`;
+                    }
+                }
+            }
+
+            for (let i = 0; i < n; i++) {
+                const inAct = activePath.includes(i);
+                const isSelected = selectedSourceCity === i;
+                const fill = i === 0 ? "#9f1239" : (inAct || isSelected ? "#fffbeb" : "#fff");
+                const stroke = isSelected ? "#2563eb" : (i === 0 ? "#9f1239" : (inAct ? "#d97706" : "#be185d"));
+                const tCol = i === 0 ? "#fff" : "#231118";
+                svg += `<g class="city-node" onclick="handleCityClick(${i})">`;
+                svg += `<circle cx="${pts[i].x}" cy="${pts[i].y}" r="19" fill="${fill}" stroke="${stroke}" stroke-width="${isSelected ? 3.5 : 2.5}" />`;
+                svg += `<text x="${pts[i].x}" y="${pts[i].y + 4}" text-anchor="middle" font-size="12" font-weight="800" fill="${tCol}">${CITIES[i]}</text>`;
+                svg += `</g>`;
+            }
+            svg += `</svg>`;
+            document.getElementById("cityStage").innerHTML = svg;
+        }
+
+        function drawSearchTree(nodesObj, activeId) {
+            const list = Object.values(nodesObj);
+            const byDepth = {};
+            let maxD = 0;
+
+            list.forEach(nd => {
+                const d = nd.path.length - 1;
+                if (!byDepth[d]) byDepth[d] = [];
+                byDepth[d].push(nd);
+                if (d > maxD) maxD = d;
+            });
+
+            const maxCols = Math.max(...Object.values(byDepth).map(arr => arr.length), 1);
+            const w = Math.max(620, maxCols * 82);
+            const h = Math.max(350, (maxD + 1) * 74 + 24);
+            const pos = {};
+
+            for (let d = 0; d <= maxD; d++) {
+                const row = byDepth[d] || [];
+                const gap = w / (row.length + 1);
+                row.forEach((nd, idx) => {
+                    pos[nd.id] = { x: gap * (idx + 1), y: 38 + d * 72 };
+                });
+            }
+
+            // Explicit pixel width & height so large 5/6-city trees scroll instead of shrinking tiny
+            let svg = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" style="display:block; margin: 0 auto;">`;
+            list.forEach(nd => {
+                if (nd.parent !== null && pos[nd.parent]) {
+                    const p1 = pos[nd.parent], p2 = pos[nd.id];
+                    const opt = nd.status === "OPTIMAL";
+                    svg += `<line x1="${p1.x}" y1="${p1.y}" x2="${p2.x}" y2="${p2.y}" stroke="${opt ? '#059669' : '#d6bfc8'}" stroke-width="${opt ? 2.6 : 1.6}" />`;
+                }
+            });
+
+            list.forEach(nd => {
+                const p = pos[nd.id];
+                let fill = "#fff", stroke = "#be185d", txt = "#231118";
+                if (nd.status === "PRUNED") { fill = "#fef2f2"; stroke = "#dc2626"; txt = "#b91c1c"; }
+                else if (nd.status === "OPTIMAL") { fill = "#ecfdf5"; stroke = "#059669"; txt = "#047857"; }
+                else if (nd.id === activeId) { fill = "#fffbeb"; stroke = "#d97706"; txt = "#92400e"; }
+
+                const pTxt = nd.path.map(c => CITIES[c]).join("→");
+                const bw = Math.max(58, pTxt.length * 7.2 + 12);
+                const bh = 36;
+                svg += `<rect x="${p.x - bw / 2}" y="${p.y - bh / 2}" width="${bw}" height="${bh}" rx="7" fill="${fill}" stroke="${stroke}" stroke-width="${nd.id === activeId ? 3 : 1.8}" />`;
+                svg += `<text x="${p.x}" y="${p.y - 3}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${txt}">${pTxt}</text>`;
+                svg += `<text x="${p.x}" y="${p.y + 11}" text-anchor="middle" font-size="9.5" font-weight="700" fill="${txt}">B:${nd.bound}</text>`;
+            });
+            svg += `</svg>`;
+            document.getElementById("treeStage").innerHTML = svg;
+        }
+
+        // Init
+        renderMatrixInputs();
+        drawCityGraph(costMatrix, [0], []);
+    </script>
+</body>
+
+</html>
